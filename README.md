@@ -32,7 +32,7 @@ REST API (Flask)
 
 ### Step 1: Train the model
 ```bash
-pip install scikit-learn pandas numpy matplotlib seaborn flask
+pip install -r requirements.txt
 python nlp_classifier.py
 ```
 
@@ -78,8 +78,7 @@ curl -X POST http://localhost:5000/predict/batch \
 - **Flask REST API**: serves predictions over HTTP
 
 ## Results
-- Accuracy: ~95%+
-- 5-Fold Cross-Validation: ~94% mean
+- Accuracy: ~95%+ and 5-fold CV ~94% mean — **on a small demo dataset of 80 hand-written example tickets (20 per category)**, so these figures demonstrate the pipeline only and will not generalize at this level to real ticket data
 
 ## Author
 Mustafa Abdelaziz — AI & Data Engineer

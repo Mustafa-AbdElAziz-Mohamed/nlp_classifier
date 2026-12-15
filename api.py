@@ -13,7 +13,7 @@ import os
 app = Flask(__name__)
 
 # Load the trained model
-MODEL_PATH = 'classifier_model.pkl'
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'classifier_model.pkl')
 
 def load_model():
     if not os.path.exists(MODEL_PATH):
@@ -37,9 +37,9 @@ def home():
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({
-        'status': 'ok',
+        'status': 'ok' if model is not None else 'degraded',
         'model_loaded': model is not None
-    })
+    }), (200 if model is not None else 503)
 
 @app.route('/predict', methods=['POST'])
 def predict():
@@ -50,11 +50,13 @@ def predict():
     if model is None:
         return jsonify({'error': 'Model not loaded. Run nlp_classifier.py first.'}), 500
 
-    data = request.get_json()
-    if not data or 'text' not in data:
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or 'text' not in data:
         return jsonify({'error': 'Send JSON with a "text" field'}), 400
 
     text = data['text']
+    if not isinstance(text, str):
+        return jsonify({'error': 'Text field must be a string'}), 400
     if not text.strip():
         return jsonify({'error': 'Text field cannot be empty'}), 400
 
@@ -81,11 +83,13 @@ def predict_batch():
     if model is None:
         return jsonify({'error': 'Model not loaded'}), 500
 
-    data = request.get_json()
-    if not data or 'texts' not in data:
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or 'texts' not in data:
         return jsonify({'error': 'Send JSON with a "texts" list'}), 400
 
     texts = data['texts']
+    if not isinstance(texts, list) or not all(isinstance(x, str) and x.strip() for x in texts):
+        return jsonify({'error': '"texts" must be a list of non-empty strings'}), 400
     predictions   = model.predict(texts)
     probabilities = model.predict_proba(texts)
 
@@ -104,4 +108,4 @@ if __name__ == '__main__':
     print("  Test: curl -X POST http://localhost:5000/predict \\")
     print('         -H "Content-Type: application/json" \\')
     print('         -d \'{"text": "I was charged twice this month"}\'')
-    app.run(debug=True, port=5000)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', port=5000)
