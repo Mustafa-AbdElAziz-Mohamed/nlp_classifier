@@ -1,5 +1,7 @@
 # 🗂️ NLP Text Classifier — Customer Support Tickets
 
+[![CI](https://github.com/Mustafa-AbdElAziz-Mohamed/nlp_classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/Mustafa-AbdElAziz-Mohamed/nlp_classifier/actions/workflows/ci.yml)
+
 ## What This Project Does
 Automatically classifies customer support tickets into 4 categories using NLP and machine learning.  
 The trained model is served as a **REST API** using Flask.
